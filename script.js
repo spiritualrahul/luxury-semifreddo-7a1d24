@@ -71,6 +71,7 @@ const initialState = {
   applyTax: false,
   taxRate: 0,
   advancePaid: 15000,
+  balancePaid: 0,
   notes: "Thank you for choosing IgniteX Solution. We appreciate your trust and look forward to delivering measurable digital growth.",
   signatureImage: DEFAULT_SIGNATURE,
   ...BANK_DETAILS,
@@ -148,6 +149,7 @@ function blankInvoice() {
     applyTax: false,
     taxRate: 0,
     advancePaid: 0,
+    balancePaid: 0,
     notes: "",
     items: [
       {
@@ -268,8 +270,14 @@ function totals() {
   const tax = state.applyTax ? taxable * (numberValue(state.taxRate) / 100) : 0;
   const finalTotal = taxable + tax;
   const advance = numberValue(state.advancePaid);
-  const dueAmount = Math.max(finalTotal - advance, 0);
-  return { subtotal, discount, tax, finalTotal, advance, dueAmount };
+  let balancePaid = numberValue(state.balancePaid);
+  const markedPaid = state.paymentStatus === "Paid";
+  // When the bill is marked Paid, anything not yet recorded counts as received.
+  if (markedPaid) balancePaid = Math.max(balancePaid, finalTotal - advance, 0);
+  const totalPaid = advance + balancePaid;
+  const dueAmount = Math.max(finalTotal - totalPaid, 0);
+  const isPaid = finalTotal > 0 && dueAmount <= 0;
+  return { subtotal, discount, tax, finalTotal, advance, balancePaid, totalPaid, dueAmount, isPaid };
 }
 
 function renderForm() {
@@ -321,7 +329,9 @@ function renderPreview() {
 
   setText("pInvoiceNumber", state.invoiceNumber);
   setText("pInvoiceDate", state.invoiceDate);
-  setText("pDueDate", state.dueDate);
+  const paidNow = t.isPaid;
+  setText("pDueDateLabel", paidNow ? "Payment" : "Due");
+  setText("pDueDate", paidNow ? "Paid in Full" : state.dueDate);
   renderStatus();
 
   ["pClientName", "pClientCompany", "pClientAddress", "pClientEmail", "pClientPhone"].forEach((id) => {
@@ -343,10 +353,17 @@ function renderPreview() {
   setText("pFinal", currency.format(t.finalTotal));
   setText("pAdvance", `- ${currency.format(t.advance)}`);
   byId("pAdvanceRow").classList.toggle("hidden", !t.advance);
+  setText("pBalancePaid", `- ${currency.format(t.balancePaid)}`);
+  byId("pBalancePaidRow").classList.toggle("hidden", !t.balancePaid);
+  setText("pDueLabel", t.isPaid ? "Paid in Full · No Dues" : "Pending / Due");
+  byId("pDueBox").style.backgroundColor = t.isPaid ? "#047857" : "#3f4652";
   setText("pDueAmount", currency.format(t.dueAmount));
   fitAmountSize(byId("pDueAmount"), currency.format(t.dueAmount));
   const heroTotalText = currency.format(t.finalTotal);
-  const heroDueText = currency.format(t.dueAmount);
+  const heroDueText = t.isPaid ? currency.format(t.totalPaid) : currency.format(t.dueAmount);
+  setText("pHeroDueLabel", t.isPaid ? "Amount Paid" : "Pending / Due");
+  byId("pHeroDue").classList.toggle("text-ember", !t.isPaid);
+  byId("pHeroDue").classList.toggle("text-emerald-700", t.isPaid);
   setText("pHeroTotal", heroTotalText);
   fitAmountSize(byId("pHeroTotal"), heroTotalText);
   setText("pHeroDue", heroDueText);
@@ -380,14 +397,18 @@ function renderPreviewItems() {
 
 function renderStatus() {
   const status = byId("pStatus");
-  status.textContent = state.paymentStatus;
+  const t = totals();
+  let label = state.paymentStatus || "Due";
+  if (t.isPaid) label = "Paid";
+  else if (label === "Paid" || (label === "Due" && t.totalPaid > 0)) label = "Partial";
+  status.textContent = label;
   status.className = "mt-4 inline-flex px-3 py-1 text-xs font-black uppercase tracking-wide";
   const styles = {
     Paid: "bg-emerald-50 text-emerald-700",
     Partial: "bg-blue-50 text-blue-700",
     Due: "bg-orange-50 text-ember",
   };
-  status.className += ` ${styles[state.paymentStatus] || styles.Due}`;
+  status.className += ` ${styles[label] || styles.Due}`;
 }
 
 function renderSignature() {
@@ -420,7 +441,20 @@ function escapeAttr(value = "") {
   return escapeHtml(value).replaceAll("\n", " ");
 }
 
+// Keep the Status dropdown in step with the payments entered.
+function autoStatus() {
+  const t = totals();
+  let next = state.paymentStatus || "Due";
+  if (t.isPaid) next = "Paid";
+  else if (t.totalPaid > 0) next = "Partial";
+  else if (next === "Partial") next = "Due";
+  state.paymentStatus = next;
+  const select = byId("paymentStatus");
+  if (select && select.value !== next) select.value = next;
+}
+
 function sync() {
+  autoStatus();
   saveState();
   renderPreview();
 }
@@ -459,6 +493,7 @@ document.addEventListener("change", (event) => {
     const selected = invoices.find((invoice) => invoice.id === target.value);
     if (!selected) return;
     state = clone(selected);
+    autoStatus();
     localStorage.setItem(ACTIVE_KEY, state.id);
     renderForm();
     renderPreview();
@@ -534,7 +569,10 @@ byId("saveBtn").addEventListener("click", () => {
 byId("printBtn").addEventListener("click", () => window.print());
 
 byId("shareBtn").addEventListener("click", async () => {
-  const text = `Invoice ${state.invoiceNumber} from IgniteX Solution. Due amount: ${currency.format(totals().dueAmount)}`;
+  const t = totals();
+  const text = t.isPaid
+    ? `Invoice ${state.invoiceNumber} from IgniteX Solution. Paid in full: ${currency.format(t.totalPaid)}. No dues remaining.`
+    : `Invoice ${state.invoiceNumber} from IgniteX Solution. Due amount: ${currency.format(t.dueAmount)}`;
   if (navigator.share) {
     await navigator.share({ title: "IgniteX Solution Invoice", text });
   } else {
@@ -565,6 +603,7 @@ byId("pdfBtn").addEventListener("click", () => {
     });
 });
 
+autoStatus();
 renderInvoiceSelect();
 renderForm();
 renderPreview();

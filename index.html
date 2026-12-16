@@ -176,7 +176,7 @@
                   <div class="invoice-meta mt-5 space-y-1 text-sm">
                     <p><span class="font-bold text-slate-500">No.</span> <span id="pInvoiceNumber" class="font-black text-coal">IX-2026-001</span></p>
                     <p><span class="font-bold text-slate-500">Date</span> <span id="pInvoiceDate">2026-04-27</span></p>
-                    <p><span class="font-bold text-slate-500">Due</span> <span id="pDueDate">2026-05-04</span></p>
+                    <p><span id="pDueDateLabel" class="font-bold text-slate-500">Due</span> <span id="pDueDate">2026-05-04</span></p>
                   </div>
                 </div>
               </div>
@@ -202,7 +202,7 @@
                       <p id="pHeroTotal" class="hero-total font-black text-[#343a46]" style="font-size:clamp(14px, 4.5vw, 24px); line-height:1.2; word-break:break-word;">₹0.00</p>
                     </div>
                     <div class="min-w-0">
-                      <p class="text-xs font-bold uppercase text-slate-400">Pending / Due</p>
+                      <p id="pHeroDueLabel" class="text-xs font-bold uppercase text-slate-400">Pending / Due</p>
                       <p id="pHeroDue" class="hero-total font-black text-ember" style="font-size:clamp(14px, 4.5vw, 24px); line-height:1.2; word-break:break-word;">₹0.00</p>
                     </div>
                   </div>
@@ -237,9 +237,10 @@
                     <div id="pTaxRow" class="flex justify-between gap-2"><span class="shrink-0 text-slate-500">GST / Tax</span><strong id="pTax" class="text-right min-w-0 break-words">₹0.00</strong></div>
                     <div class="flex justify-between gap-2 border-t border-line pt-3"><span class="shrink-0 font-bold text-slate-600">Final Total</span><strong id="pFinal" class="text-right min-w-0 break-words">₹0.00</strong></div>
                     <div id="pAdvanceRow" class="flex justify-between gap-2"><span class="shrink-0 text-slate-500">Advance Paid</span><strong id="pAdvance" class="text-right min-w-0 break-words">- ₹0.00</strong></div>
-                    <div class="due-box mt-2 bg-[#3f4652] p-4 text-white">
+                    <div id="pBalancePaidRow" class="flex justify-between gap-2"><span class="shrink-0 text-slate-500">Balance Paid</span><strong id="pBalancePaid" class="text-right min-w-0 break-words">- ₹0.00</strong></div>
+                    <div id="pDueBox" class="due-box mt-2 bg-[#3f4652] p-4 text-white">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="shrink-0 text-sm font-bold text-white/70">Pending / Due</span>
+                        <span id="pDueLabel" class="shrink-0 text-sm font-bold text-white/70">Pending / Due</span>
                         <strong id="pDueAmount" class="due-total text-right min-w-0 break-words" style="font-size:clamp(16px, 5vw, 24px); line-height:1.2;">₹0.00</strong>
                       </div>
                     </div>
@@ -336,6 +337,7 @@
                 </label>
                 <label><span class="label">GST / Tax %</span><input class="field" type="number" min="0" id="taxRate" /></label>
                 <label><span class="label">Advance Paid</span><input class="field" type="number" min="0" id="advancePaid" /></label>
+                <label><span class="label">Balance Paid Later</span><input class="field" type="number" min="0" id="balancePaid" /></label>
               </div>
             </section>
 

@@ -104,7 +104,7 @@
       .pdf-mode .due-total { font-size: 18px; }
       .pdf-mode .due-total.text-sm-fit { font-size: 15px; }
       .pdf-mode .due-total.text-xs-fit { font-size: 13px; }
-      .pdf-mode .bank-signature-grid { margin-top: 22px; padding-top: 18px; gap: 22px; }
+      .pdf-mode .bank-signature-grid { margin-top: 18px; }
       .pdf-mode .signature-line { height: 44px; }
       .print-only { display: none; }
       @media print {
@@ -229,6 +229,17 @@
                     <p class="text-xs font-black uppercase tracking-[.16em] text-slate-400">Notes</p>
                     <p id="pNotes" class="notes-copy mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">Thank you for choosing IgniteX Solution.</p>
                   </div>
+                  <div id="pBankWrap" class="border-t border-line pt-4">
+                    <p class="text-xs font-black uppercase tracking-[.16em] text-slate-400">Bank Details</p>
+                    <div class="bank-copy mt-3 space-y-1 text-sm leading-6 text-slate-600">
+                      <p id="pBankNameWrap"><strong>Bank Name:</strong> <span id="pBankName">Jharkhand Gramin Bank (Vananchal Gramin Bank)</span></p>
+                      <p id="pAccountHolderWrap"><strong>Account Holder:</strong> <span id="pAccountHolder">IGNITEX SOLUTION</span></p>
+                      <p id="pAccountNumberWrap"><strong>Account Number:</strong> <span id="pAccountNumber">84075492148</span></p>
+                      <p id="pIfscWrap"><strong>IFSC:</strong> <span id="pIfsc">SBIN0RRVCGB</span></p>
+                      <p id="pBankBranchWrap"><strong>Branch:</strong> <span id="pBankBranch">Rajnagar</span></p>
+                      <p id="pUpiWrap"><strong>UPI:</strong> <span id="pUpi">ignitex@upi</span></p>
+                    </div>
+                  </div>
                 </div>
                 <div class="summary-card border border-line bg-white p-5 shadow-sm">
                   <div class="summary-lines space-y-3 text-sm">
@@ -248,18 +259,7 @@
                 </div>
               </div>
 
-              <div class="bank-signature-grid mt-9 grid grid-cols-2 gap-8 border-t border-line pt-7">
-                <div id="pBankWrap">
-                  <p class="text-xs font-black uppercase tracking-[.16em] text-slate-400">Bank Details</p>
-                  <div class="bank-copy mt-3 space-y-1 text-sm leading-6 text-slate-600">
-                    <p id="pBankNameWrap"><strong>Bank Name:</strong> <span id="pBankName">Jharkhand Gramin Bank (Vananchal Gramin Bank)</span></p>
-                    <p id="pAccountHolderWrap"><strong>Account Holder:</strong> <span id="pAccountHolder">IGNITEX SOLUTION</span></p>
-                    <p id="pAccountNumberWrap"><strong>Account Number:</strong> <span id="pAccountNumber">84075492148</span></p>
-                    <p id="pIfscWrap"><strong>IFSC:</strong> <span id="pIfsc">SBIN0RRVCGB</span></p>
-                    <p id="pBankBranchWrap"><strong>Branch:</strong> <span id="pBankBranch">Rajnagar</span></p>
-                    <p id="pUpiWrap"><strong>UPI:</strong> <span id="pUpi">ignitex@upi</span></p>
-                  </div>
-                </div>
+              <div class="bank-signature-grid mt-8 flex justify-end">
                 <div class="flex flex-col items-end justify-end">
                   <div class="signature-line flex h-16 w-56 items-end justify-center border-b border-slate-300">
                     <img id="pSignature" alt="Authorized signature" class="hidden max-h-14 max-w-52 object-contain" />
